@@ -1,6 +1,12 @@
 # Air Remote
 
-An open-source Android spatial launcher and OLED-black phone trackpad for USB-C AR/XR smart glasses.
+[![Latest Release](https://img.shields.io/github/v/release/asloulou/air-remote?label=Download%20APK&color=0A84FF&style=for-the-badge)](https://github.com/asloulou/air-remote/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-30D158.svg?style=for-the-badge)](LICENSE)
+[![Android 11+](https://img.shields.io/badge/Android-11%2B-1C1F26?style=for-the-badge&logo=android&logoColor=3DDC84)](https://github.com/asloulou/air-remote/releases/latest)
+
+An open-source Android spatial launcher and OLED-black phone trackpad for USB-C AR/XR smart glasses (**RayNeo**, **XREAL**, **VITURE**, **Rokid**, **Lenovo Legion**, and any DP-Alt display).
+
+**[Download AirRemote.apk (v4.0)](https://github.com/asloulou/air-remote/releases/latest)**
 
 Turn any Android phone with USB-C DisplayPort Alt Mode into a dark, pocket-friendly trackpad while running full 16:9 Android apps directly on your smart glasses — complete with a liquid-glass spatial UI, customizable Home screen, Control Center, glass notifications, and 3DoF **Fixed** & **Follow** head tracking.
 
