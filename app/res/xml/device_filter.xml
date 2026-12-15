@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RayNeo / TCL / FFalcon (Air, Air 2, Air 2s, Air 3s) -->
+    <usb-device vendor-id="7099" />
+    <!-- XREAL / Nreal (Air, Air 2, Air 2 Pro, Air 2 Ultra, One, One Pro) -->
+    <usb-device vendor-id="13080" />
+    <!-- VITURE (One, One Lite, Pro XR) -->
+    <usb-device vendor-id="13706" />
+    <!-- Rokid (Air, Max, Max 2) -->
+    <usb-device vendor-id="1240" />
+    <usb-device vendor-id="10473" />
+    <usb-device vendor-id="1429" />
+    <!-- Lenovo Legion Glasses -->
+    <usb-device vendor-id="6127" />
+</resources>

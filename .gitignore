@@ -1,0 +1,20 @@
+# Build outputs & signing keys
+out/
+build/
+*.apk
+*.idsig
+*.keystore
+*.jks
+
+# Local captures, logs, and verification dumps
+/*.png
+/*.jpg
+/*.mp4
+/*.xml
+touch-frames/
+releases/
+verification/
+tasks/
+.DS_Store
+*.log
+verify-local.sh

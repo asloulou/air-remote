@@ -1,0 +1,4 @@
+<resources>
+  <item name="cc_idle" type="id"/>
+  <item name="cc_hover" type="id"/>
+</resources>
