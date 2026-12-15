@@ -1014,434 +1014,307 @@ public final class MainActivity extends Activity implements DisplayManager.Displ
         ccSliders.clear(); ccSliderMax.clear(); ccSliderActions.clear(); ccSliderBounds.clear();
         ccSelected = -1;
 
-        if (backdropAmbient) {
-            ImageView backdrop = new ImageView(c);
-            backdrop.setImageBitmap(TvIcons.ambient(c));
-            backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            root.addView(backdrop, new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-            View dim = new View(c);
-            dim.setBackgroundColor(0x52000000);
-            root.addView(dim, new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        } else {
-            root.addView(new ArBackdropView(c), new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        }
+        // Clean dark translucent veil over the live glasses stage
+        View scrim = new View(c);
+        scrim.setBackgroundColor(0xC205070C);
+        root.addView(scrim, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         LinearLayout cards = new LinearLayout(c);
         cards.setTag("cc-panel");
         cards.setOrientation(LinearLayout.HORIZONTAL);
         cards.setGravity(Gravity.CENTER);
-        cards.setPadding(48, 48, 48, 0);
         FrameLayout.LayoutParams cardsLp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, 820, Gravity.TOP);
+                FrameLayout.LayoutParams.WRAP_CONTENT, 740, Gravity.CENTER);
         root.addView(cards, cardsLp);
 
-        // ---------------- left: clock, now playing, quick actions ----------------
-        LinearLayout left = ccCard(c, 0);
-        cards.addView(left, ccCardLp(c, 512, 0, 12));
+        // ---------------- LEFT PLATTER: Time, Spatial Mode, Navigation, Settings ----------------
+        LinearLayout left = ccGlassPlatter(c, 0);
+        LinearLayout.LayoutParams leftLp = new LinearLayout.LayoutParams(540, 740);
+        leftLp.setMargins(0, 0, 14, 0);
+        cards.addView(left, leftLp);
 
-        TextView eyebrow = text(c, "AIR REMOTE", 18, 0xB3F5F5F7);
-        eyebrow.setLetterSpacing(.2f);
-        left.addView(eyebrow);
+        // Header: Time + Date + Battery pill
+        LinearLayout hdr = new LinearLayout(c);
+        hdr.setOrientation(LinearLayout.HORIZONTAL);
+        hdr.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout timeCol = new LinearLayout(c);
+        timeCol.setOrientation(LinearLayout.VERTICAL);
         TextView bigTime = text(c, new SimpleDateFormat("HH:mm", Locale.getDefault())
-                .format(new Date()), 116, 0xFFF5F5F7);
+                .format(new Date()), 58, 0xFFF5F5F7);
         bigTime.setTypeface(TvFonts.light());
         bigTime.setIncludeFontPadding(false);
-        bigTime.setPadding(0, dp(c, 2), 0, 0);
         ccTimeView = bigTime;
-        left.addView(bigTime);
-        TextView bigDate = text(c, new SimpleDateFormat("EEEE d MMMM", Locale.ENGLISH)
-                .format(new Date()), 24, 0xB3F5F5F7);
-        left.addView(bigDate);
+        timeCol.addView(bigTime);
+        TextView bigDate = text(c, new SimpleDateFormat("EEEE, d MMM", Locale.ENGLISH)
+                .format(new Date()), 20, 0x99F5F5F7);
+        timeCol.addView(bigDate);
+        hdr.addView(timeCol, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        LinearLayout battery = new LinearLayout(c);
-        battery.setOrientation(LinearLayout.HORIZONTAL);
-        battery.setGravity(Gravity.CENTER_VERTICAL);
-        battery.setPadding(dp(c, 12), dp(c, 6), dp(c, 12), dp(c, 6));
-        battery.setBackground(round(c, 0x1FFFFFFF, 22, 0x33FFFFFF));
         int level = -1;
         try {
             BatteryManager bm = (BatteryManager) getSystemService(BATTERY_SERVICE);
             level = bm == null ? -1 : bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
         } catch (Exception ignored) { }
-        ImageView batteryIcon = new ImageView(c);
-        batteryIcon.setImageResource(R.drawable.ic_battery);
-        batteryIcon.setImageTintList(ColorStateList.valueOf(0xFFE8E0D4));
-        battery.addView(batteryIcon, new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22)));
-        TextView batteryText = text(c, level >= 0 ? level + "%" : "—", 18, 0xFFF5F5F7);
-        batteryText.setTypeface(TvFonts.medium());
-        LinearLayout.LayoutParams btp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        btp.setMargins(dp(c, 8), 0, 0, 0);
-        battery.addView(batteryText, btp);
-        left.addView(battery, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, dp(c, 44)));
-        left.addView(new Space(c), new LinearLayout.LayoutParams(1, dp(c, 16)));
+        TextView batPill = text(c, level >= 0 ? level + "%" : "—", 20, 0xE6F5F5F7);
+        batPill.setTypeface(TvFonts.medium());
+        batPill.setGravity(Gravity.CENTER);
+        batPill.setPadding(18, 8, 18, 8);
+        batPill.setBackground(round(c, 0x1FFFFFFF, 22, 0x33FFFFFF));
+        hdr.addView(batPill, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        left.addView(hdr, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        LinearLayout now = new LinearLayout(c);
-        now.setOrientation(LinearLayout.VERTICAL);
-        now.setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 12));
-        now.setBackground(round(c, 0x1FFFFFFF, 28, 0x33FFFFFF));
-        LinearLayout nowRow = new LinearLayout(c);
-        nowRow.setOrientation(LinearLayout.HORIZONTAL);
-        nowRow.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView appArt = new ImageView(c);
-        Bitmap art = targetPackage == null ? null : TvIcons.appIcon(c, targetPackage);
-        if (art != null) appArt.setImageBitmap(art);
-        else {
-            appArt.setImageResource(R.drawable.ic_apps);
-            appArt.setImageTintList(ColorStateList.valueOf(0xFFEFE7DA));
-        }
-        nowRow.addView(appArt, new LinearLayout.LayoutParams(dp(c, 112), dp(c, 112)));
-        LinearLayout nowText = new LinearLayout(c);
-        nowText.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams ntl = new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        ntl.setMargins(dp(c, 13), 0, 0, 0);
-        TextView nowTitle = text(c, targetPackage == null ? "Ready on the glasses"
-                : appLabel(targetPackage), 30, 0xFFF5F5F7);
-        nowTitle.setTypeface(TvFonts.medium());
-        nowText.addView(nowTitle);
-        TextView nowSub = text(c, appLaunched ? "Playing on the glasses"
-                : "Pick an app to begin", 20, 0xB3F5F5F7);
-        nowSub.setPadding(0, dp(c, 2), 0, 0);
-        nowText.addView(nowSub);
-        nowRow.addView(nowText, ntl);
-        now.addView(nowRow);
-        View progress = new View(c);
-        progress.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0x99FFFFFF, 0x33FFFFFF}));
-        LinearLayout.LayoutParams pgl = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 6));
-        pgl.setMargins(0, dp(c, 14), 0, dp(c, 12));
-        now.addView(progress, pgl);
-        LinearLayout transport = ccButtonRow(c);
-        ccRoundButton(c, transport, R.drawable.ic_back, () -> {
-            RemoteAccessibility svc = RemoteAccessibility.instance;
-            if (svc != null) svc.backOnDisplay(gestureDisplayId());
-        });
-        ccRoundButton(c, transport, R.drawable.ic_home, () -> {
+        left.addView(new Space(c), new LinearLayout.LayoutParams(1, 22));
+        left.addView(ccSection(c, "SPATIAL MODE"), new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 26));
+
+        // 3-way segmented spatial mode bar: Normal | Fixed | Follow
+        LinearLayout segBar = new LinearLayout(c);
+        segBar.setOrientation(LinearLayout.HORIZONTAL);
+        segBar.setPadding(6, 6, 6, 6);
+        segBar.setBackground(round(c, 0x18FFFFFF, 26, 0x28FFFFFF));
+        ccSegmentPill(c, segBar, "Normal", spatialMode == SPATIAL_NORMAL,
+                () -> setSpatialMode(SPATIAL_NORMAL, true));
+        ccSegmentPill(c, segBar, "Fixed", spatialMode == SPATIAL_FIXED,
+                () -> setSpatialMode(SPATIAL_FIXED, true));
+        ccSegmentPill(c, segBar, "Follow", spatialMode == SPATIAL_FOLLOW,
+                () -> setSpatialMode(SPATIAL_FOLLOW, true));
+        left.addView(segBar, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 68));
+
+        left.addView(new Space(c), new LinearLayout.LayoutParams(1, 10));
+        ccFullPillButton(c, left, R.drawable.ic_reset, "Recenter Screen",
+                spatialMode == SPATIAL_NORMAL ? "3DoF off" : "Reset anchor",
+                false, this::recenterSpatial);
+
+        left.addView(new Space(c), new LinearLayout.LayoutParams(1, 22));
+        left.addView(ccSection(c, "NAVIGATION"), new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 26));
+
+        LinearLayout navRow = new LinearLayout(c);
+        navRow.setOrientation(LinearLayout.HORIZONTAL);
+        ccCompactTile(c, navRow, R.drawable.ic_home, "Home", () -> {
             dismissControlCenter();
             showGlassesPicker();
         });
-        ccRoundButton(c, transport, R.drawable.ic_close, this::dismissAll);
-        now.addView(transport, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 72)));
-        left.addView(now, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        left.addView(ccSection(c, "SHORTCUTS"), new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 24)));
-        LinearLayout shortcuts1 = ccButtonRow(c);
-        ccAppTile(c, shortcuts1, R.drawable.ic_keyboard, "Keyboard", "Phone IME", () -> {
+        navRow.addView(new Space(c), new LinearLayout.LayoutParams(10, 1));
+        ccCompactTile(c, navRow, R.drawable.ic_all_apps, "All Apps", () -> {
+            dismissControlCenter();
+            showAllApps();
+        });
+        navRow.addView(new Space(c), new LinearLayout.LayoutParams(10, 1));
+        ccCompactTile(c, navRow, R.drawable.ic_keyboard, "Keyboard", () -> {
             dismissControlCenter();
             showPhoneKeyboard();
         });
-        ccAppTile(c, shortcuts1, R.drawable.ic_reset, "Recenter", "Reset 3DoF anchor",
-                this::recenterSpatial);
-        left.addView(shortcuts1, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 72)));
-        LinearLayout shortcuts2 = ccButtonRow(c);
-        ccAppTile(c, shortcuts2, R.drawable.ic_back, "Back", "Glasses app", () -> {
-            RemoteAccessibility svc = RemoteAccessibility.instance;
-            if (svc != null) svc.backOnDisplay(gestureDisplayId());
-        });
-        ccAppTile(c, shortcuts2, R.drawable.ic_head, "Mode: " + spatialModeLabel(),
-                spatialModeSub(), this::cycleSpatialModeFromCc);
-        left.addView(shortcuts2, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 72)));
-        LinearLayout shortcuts3 = ccButtonRow(c);
-        ccAppTile(c, shortcuts3, R.drawable.ic_notification, "Notifications",
-                notificationsEnabled() ? "On · while watching" : "Grant access",
-                this::openNotificationAccess);
-        ccAppTile(c, shortcuts3, R.drawable.ic_window_full, "Mirror on exit",
-                mirrorOnExit ? "On · phone mirrors" : "Off · stay on glasses",
-                this::toggleMirrorOnExit);
-        left.addView(shortcuts3, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 72)));
-        left.addView(new Space(c), new LinearLayout.LayoutParams(1, 0, 1f));
+        left.addView(navRow, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 96));
 
-        LinearLayout notifications = new LinearLayout(c);
-        notifications.setOrientation(LinearLayout.HORIZONTAL);
-        notifications.setGravity(Gravity.CENTER_VERTICAL);
-        notifications.setPadding(dp(c, 14), 0, dp(c, 12), 0);
-        notifications.setBackground(round(c, 0x1FFFFFFF, 24, 0x2EFFFFFF));
-        ImageView noteIcon = new ImageView(c);
-        noteIcon.setImageResource(R.drawable.ic_all_apps);
-        noteIcon.setImageTintList(ColorStateList.valueOf(0xFFF0E8DC));
-        notifications.addView(noteIcon, new LinearLayout.LayoutParams(dp(c, 32), dp(c, 32)));
-        TextView noteTitle = text(c, (allApps == null ? 0 : allApps.size()) + " apps", 22, 0xFFF5F5F7);
-        noteTitle.setTypeface(TvFonts.medium());
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        nlp.setMargins(dp(c, 10), 0, 0, 0);
-        notifications.addView(noteTitle, nlp);
-        TextView chev = text(c, "❯", 24, 0xB3F5F5F7);
-        notifications.addView(chev);
-        LinearLayout.LayoutParams notifLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 64));
-        notifLp.setMargins(0, 0, 0, 0);
-        left.addView(notifications, notifLp);
-        attachHover(notifications, () -> { dismissControlCenter(); showAllApps(); });
-        ccRows.add(notifications);
-        ccActions.add(() -> { dismissControlCenter(); showAllApps(); });
+        left.addView(new Space(c), new LinearLayout.LayoutParams(1, 22));
+        left.addView(ccSection(c, "SETTINGS"), new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 26));
 
-        // ---------------- middle: quick toggles, functions, levels ----------------
-        LinearLayout mid = ccCard(c, 70);
-        cards.addView(mid, ccCardLp(c, 576, 12, 12));
-        TextView midTop = text(c, "CONTROL CENTER", 18, 0xB3F5F5F7);
-        midTop.setLetterSpacing(.18f);
-        mid.addView(midTop);
+        ccFullPillButton(c, left, R.drawable.ic_window_full, "Mirror on Exit",
+                mirrorOnExit ? "ON" : "OFF", mirrorOnExit, this::toggleMirrorOnExit);
+        left.addView(new Space(c), new LinearLayout.LayoutParams(1, 10));
+        ccFullPillButton(c, left, R.drawable.ic_notification, "Glass Notifications",
+                notificationsEnabled() ? "ON" : "OFF", notificationsEnabled(), this::openNotificationAccess);
 
-        LinearLayout quick = new LinearLayout(c);
-        quick.setOrientation(LinearLayout.HORIZONTAL);
-        mid.addView(quick, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 128)));
-        ccQuickTile(c, quick, R.drawable.ic_brightness, "Display", 0xFF0A84FF, true,
-                () -> {
-                    int next = HardwareController.getBrightnessPercent() >= 90 ? 60
-                            : HardwareController.getBrightnessPercent() >= 70 ? 85 : 100;
-                    HardwareController.setBrightness(next);
-                    toast("Brightness " + next + "%");
-                });
-        ccQuickTile(c, quick, R.drawable.ic_volume, "Sound", 0xFF0A84FF, true,
-                () -> { toggleMute(); });
-        ccQuickTile(c, quick, R.drawable.ic_window_full, "Window", 0xFF0A84FF, true,
-                () -> {
-                    currentWindow = (currentWindow + 1) % 4;
-                    applyWindowPreset(currentWindow);
-                });
-        ccQuickTile(c, quick, R.drawable.ic_head, spatialModeLabel(), 0xFF0A84FF,
-                spatialMode != SPATIAL_NORMAL, this::cycleSpatialModeFromCc);
+        // ---------------- RIGHT PLATTER: Brightness, Volume, Hardware, Resume ----------------
+        LinearLayout right = ccGlassPlatter(c, 70);
+        LinearLayout.LayoutParams rightLp = new LinearLayout.LayoutParams(600, 740);
+        rightLp.setMargins(14, 0, 0, 0);
+        cards.addView(right, rightLp);
 
-        mid.addView(new Space(c), new LinearLayout.LayoutParams(1, 18));
-        mid.addView(ccSection(c, "APPS"), new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 24)));
-        LinearLayout row1 = ccButtonRow(c);
-        ccAppTile(c, row1, R.drawable.ic_apps, "Apps", targetPackage == null
-                ? "Switch app" : appLabel(targetPackage) + " · running",
-                () -> { dismissControlCenter(); showGlassesPicker(); });
-        ccAppTile(c, row1, R.drawable.ic_all_apps, "All apps",
-                (allApps == null ? 0 : allApps.size()) + " installed",
-                () -> { dismissControlCenter(); showAllApps(); });
-        mid.addView(row1, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 72)));
+        TextView rightHdr = text(c, "DISPLAY & AUDIO", 18, 0x99F5F5F7);
+        rightHdr.setLetterSpacing(.16f);
+        right.addView(rightHdr);
+        right.addView(new Space(c), new LinearLayout.LayoutParams(1, 14));
 
-        LinearLayout row2 = ccButtonRow(c);
-        ccAppTile(c, row2, R.drawable.ic_pc_stream, "PC Stream", "Moonlight / Steam Link",
-                this::launchPcStream);
-        ccAppTile(c, row2, R.drawable.ic_brightness, "Screen", panelOff ? "Off · tap phone" : "Panel on",
-                this::togglePanelOff);
-        mid.addView(row2, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 72)));
-
-        LinearLayout row3 = ccButtonRow(c);
-        ccAppTile(c, row3, R.drawable.ic_reset, "120 Hz", panel120 ? "Smooth" : "Standard",
-                this::togglePanel120);
-        ccAppTile(c, row3, R.drawable.ic_color, "HDR", panelHdr ? "High dynamic" : "SDR",
-                this::togglePanelHdr);
-        mid.addView(row3, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 72)));
-
-        LinearLayout row4 = ccButtonRow(c);
-        ccAppTile(c, row4, R.drawable.ic_backdrop, "Backdrop",
-                backdropAmbient ? "Ambient" : "AR grid", this::toggleBackdrop);
-        ccAppTile(c, row4, R.drawable.ic_reset, "Recenter", "Reset 3DoF anchor",
-                this::recenterSpatial);
-        mid.addView(row4, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 72)));
-
-        mid.addView(new Space(c), new LinearLayout.LayoutParams(1, 10));
-        mid.addView(ccSection(c, "LEVELS"), new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 24)));
-        ccBigSlider(c, mid, R.drawable.ic_brightness, "Brightness", 100,
+        ccBigSlider(c, right, R.drawable.ic_brightness, "Brightness", 100,
                 HardwareController.getBrightnessPercent(), v -> HardwareController.setBrightness(v));
         AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
         int vmax = am == null ? 15 : Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
         int vcur = am == null ? 0 : am.getStreamVolume(AudioManager.STREAM_MUSIC);
-        ccBigSlider(c, mid, R.drawable.ic_volume, "Volume", vmax, vcur, v -> {
+        ccBigSlider(c, right, R.drawable.ic_volume, "Volume", vmax, vcur, v -> {
             AudioManager a = (AudioManager) getSystemService(AUDIO_SERVICE);
             if (a != null) a.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0);
         });
 
-        TextView hint = text(c, "Hold 3 fingers: recenter   ·   Hold 2 fingers: home", 18, 0x99F5F5F7);
-        hint.setGravity(Gravity.CENTER);
-        hint.setPadding(0, dp(c, 2), 0, 0);
-        mid.addView(hint, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 24)));
+        right.addView(new Space(c), new LinearLayout.LayoutParams(1, 18));
+        right.addView(ccSection(c, "GLASSES & STREAM"), new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 26));
 
-        // ---------------- right: live app preview ----------------
-        FrameLayout right = new FrameLayout(c);
-        right.setBackgroundColor(0xFF0B0B0C);
-        right.setClipToOutline(true);
-        right.setOutlineProvider(new android.view.ViewOutlineProvider() {
-            @Override public void getOutline(View view, android.graphics.Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 44);
-            }
-        });
-        right.setAlpha(0f);
-        right.setTranslationY(26);
-        right.animate().alpha(1f).translationY(0f).setStartDelay(140).setDuration(380)
-                .setInterpolator(new android.view.animation.PathInterpolator(.16f, 1f, .3f, 1f)).start();
-        cards.addView(right, ccCardLp(c, 688, 12, 0));
+        LinearLayout gridRow1 = new LinearLayout(c);
+        gridRow1.setOrientation(LinearLayout.HORIZONTAL);
+        ccFeatureTile(c, gridRow1, R.drawable.ic_brightness, "Screen",
+                panelOff ? "Off · tap phone" : "Panel on", panelOff, this::togglePanelOff);
+        gridRow1.addView(new Space(c), new LinearLayout.LayoutParams(12, 1));
+        ccFeatureTile(c, gridRow1, R.drawable.ic_reset, "120 Hz",
+                panel120 ? "Smooth" : "60 Hz", panel120, this::togglePanel120);
+        right.addView(gridRow1, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 100));
 
-        final boolean live = appLaunched && targetPackage != null;
-        ImageView preview = new ImageView(c);
-        preview.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        right.addView(preview, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        if (live) {
-            startPreview(preview);
-            if (airScreen != null) {
-                Bitmap first = airScreen.preview(688, 820);
-                preview.setImageBitmap(first != null ? first : TvIcons.ambient(c));
-            } else {
-                preview.setImageBitmap(TvIcons.ambient(c));
-            }
-        } else {
-            preview.setImageBitmap(TvIcons.ambient(c));
-        }
+        right.addView(new Space(c), new LinearLayout.LayoutParams(1, 12));
+        LinearLayout gridRow2 = new LinearLayout(c);
+        gridRow2.setOrientation(LinearLayout.HORIZONTAL);
+        ccFeatureTile(c, gridRow2, R.drawable.ic_color, "HDR",
+                panelHdr ? "On" : "SDR", panelHdr, this::togglePanelHdr);
+        gridRow2.addView(new Space(c), new LinearLayout.LayoutParams(12, 1));
+        ccFeatureTile(c, gridRow2, R.drawable.ic_pc_stream, "PC Stream",
+                "Moonlight / Steam", false, () -> { dismissControlCenter(); launchPcStream(); });
+        right.addView(gridRow2, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 100));
 
-        View previewScrim = new View(c);
-        previewScrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x66000000, 0x00000000, 0x00000000, 0xCC000000}));
-        right.addView(previewScrim, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        right.addView(new Space(c), new LinearLayout.LayoutParams(1, 0, 1f));
 
-        TextView previewSub = text(c, live ? "NOW ON GLASSES" : "READY", 18, 0xB3F5F5F7);
-        previewSub.setLetterSpacing(.14f);
-        FrameLayout.LayoutParams psub = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.LEFT);
-        psub.setMargins(96, 96, 0, 0);
-        right.addView(previewSub, psub);
-        TextView previewTitle = text(c, live ? appLabel(targetPackage) : "Pick an app",
-                40, 0xFFF5F5F7);
-        previewTitle.setTypeface(TvFonts.semibold());
-        FrameLayout.LayoutParams ptitle = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.LEFT);
-        ptitle.setMargins(94, 126, 0, 0);
-        right.addView(previewTitle, ptitle);
+        // Bottom action bar: Resume App / Close Control Center
+        LinearLayout bottomBar = new LinearLayout(c);
+        bottomBar.setOrientation(LinearLayout.HORIZONTAL);
+        TextView resumeBtn = text(c, appLaunched && targetPackage != null
+                ? "Resume " + appLabel(targetPackage) : "Close Control Center", 22, 0xFFF5F5F7);
+        resumeBtn.setTypeface(TvFonts.medium());
+        resumeBtn.setGravity(Gravity.CENTER);
+        resumeBtn.setBackground(round(c, 0xFF0A84FF, 28, 0x44FFFFFF));
+        resumeBtn.setClickable(true);
+        resumeBtn.setOnClickListener(v -> dismissControlCenter());
+        attachHover(resumeBtn, this::dismissControlCenter);
+        ccRows.add(resumeBtn);
+        ccActions.add(this::dismissControlCenter);
+        bottomBar.addView(resumeBtn, new LinearLayout.LayoutParams(0, 68, 1f));
 
-        if (live) {
-            TextView play = new TextView(c);
-            play.setText("▶");
-            play.setTextSize(34);
-            play.setTypeface(TvFonts.medium());
-            play.setTextColor(0xFF111111);
-            play.setGravity(Gravity.CENTER);
-            play.setBackground(round(c, 0xCCFFFFFF, 40, 0x00FFFFFF));
-            FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(80, 80, Gravity.CENTER);
-            right.addView(play, plp);
-        }
+        bottomBar.addView(new Space(c), new LinearLayout.LayoutParams(12, 1));
+        TextView backBtn = text(c, "Back", 21, 0xE6F5F5F7);
+        backBtn.setTypeface(TvFonts.medium());
+        backBtn.setGravity(Gravity.CENTER);
+        backBtn.setBackground(round(c, 0x22FFFFFF, 28, 0x33FFFFFF));
+        backBtn.setClickable(true);
+        Runnable doBack = () -> {
+            RemoteAccessibility svc = RemoteAccessibility.instance;
+            if (svc != null) svc.backOnDisplay(gestureDisplayId());
+        };
+        backBtn.setOnClickListener(v -> doBack.run());
+        attachHover(backBtn, doBack);
+        ccRows.add(backBtn);
+        ccActions.add(doBack);
+        bottomBar.addView(backBtn, new LinearLayout.LayoutParams(130, 68));
 
-        FrameLayout.LayoutParams topLeft = new FrameLayout.LayoutParams(
-                56, 56, Gravity.TOP | Gravity.LEFT);
-        topLeft.setMargins(24, 24, 0, 0);
-        View displayButton = roundIcon(c, R.drawable.ic_all_apps, () -> {
-            dismissControlCenter();
-            showAllApps();
-        });
-        right.addView(displayButton, topLeft);
-        FrameLayout.LayoutParams topRight = new FrameLayout.LayoutParams(
-                56, 56, Gravity.TOP | Gravity.RIGHT);
-        topRight.setMargins(0, 24, 24, 0);
-        View soundButton = roundIcon(c, R.drawable.ic_volume, this::toggleMute);
-        right.addView(soundButton, topRight);
-
-        ImageView homeCircle = new ImageView(c);
-        homeCircle.setImageResource(R.drawable.ic_home);
-        homeCircle.setImageTintList(ColorStateList.valueOf(0xFF1B1A18));
-        homeCircle.setPadding(18, 18, 18, 18);
-        homeCircle.setBackground(round(c, 0xFFF5F5F7, 34, 0x00FFFFFF));
-        homeCircle.setClickable(true);
-        homeCircle.setOnClickListener(v -> { dismissControlCenter(); showGlassesPicker(); });
-        FrameLayout.LayoutParams hcl = new FrameLayout.LayoutParams(
-                72, 72, Gravity.BOTTOM | Gravity.LEFT);
-        hcl.setMargins(28, 0, 0, 28);
-        right.addView(homeCircle, hcl);
-        ccRows.add(homeCircle);
-        ccActions.add(() -> { dismissControlCenter(); showGlassesPicker(); });
-        attachHover(homeCircle, () -> { dismissControlCenter(); showGlassesPicker(); });
-
-        TextView pcPill = text(c, "PC Stream  ❯", 20, 0xFFF5F5F7);
-        pcPill.setTypeface(TvFonts.medium());
-        pcPill.setGravity(Gravity.CENTER);
-        pcPill.setPadding(20, 0, 20, 0);
-        pcPill.setBackground(round(c, 0x33FFFFFF, 28, 0x4DFFFFFF));
-        pcPill.setClickable(true);
-        pcPill.setOnClickListener(v -> { dismissControlCenter(); launchPcStream(); });
-        FrameLayout.LayoutParams pcp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, 56, Gravity.BOTTOM | Gravity.RIGHT);
-        pcp.setMargins(0, 0, 28, 36);
-        right.addView(pcPill, pcp);
-        ccRows.add(pcPill);
-        ccActions.add(() -> { dismissControlCenter(); launchPcStream(); });
-        attachHover(pcPill, () -> { dismissControlCenter(); launchPcStream(); });
-
-        right.setOnClickListener(v -> {
-            if (live) {
-                startPreview(preview);
-                preview.animate().scaleX(1.04f).scaleY(1.04f).alpha(0.15f)
-                        .setDuration(220).start();
-                ui.postDelayed(this::dismissControlCenter, 90);
-            } else {
-                dismissControlCenter();
-                showAllApps();
-            }
-        });
-        ccRows.add(right);
-        ccActions.add(() -> {
-            if (live) {
-                startPreview(preview);
-                preview.animate().scaleX(1.04f).scaleY(1.04f).alpha(0.15f)
-                        .setDuration(220).start();
-                ui.postDelayed(this::dismissControlCenter, 90);
-            } else {
-                dismissControlCenter();
-                showAllApps();
-            }
-        });
-
-        // ---------------- close ----------------
-        TextView close = new TextView(c);
-        close.setText("✕");
-        close.setTextSize(20);
-        close.setTypeface(TvFonts.medium());
-        close.setGravity(Gravity.CENTER);
-        close.setTextColor(0xFFF3ECE1);
-        close.setBackground(round(c, 0x33FFFFFF, 28, 0x44FFFFFF));
-        close.setClickable(true);
-        final boolean[] armed = {false};
-        close.setOnClickListener(v -> {
-            if (!armed[0]) {
-                armed[0] = true;
-                close.setBackground(round(c, 0x66C94B4B, 28, 0x99FF8A8A));
-                toast("Tap ✕ again to close");
-                tapFeedback();
-                ui.postDelayed(() -> {
-                    if (armed[0]) {
-                        armed[0] = false;
-                        close.setBackground(round(c, 0x33FFFFFF, 28, 0x44FFFFFF));
-                    }
-                }, 2600);
-            } else {
-                armed[0] = false;
-                dismissAll();
-            }
-        });
-        FrameLayout.LayoutParams closeLp = new FrameLayout.LayoutParams(
-                dp(c, 60), dp(c, 60), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        closeLp.setMargins(0, 0, 0, dp(c, 18));
-        root.addView(close, closeLp);
-        ccRows.add(close);
-        ccActions.add(close::performClick);
-        attachHover(close, close::performClick);
+        right.addView(bottomBar, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 68));
 
         ccCursorView = null;
         return root;
+    }
+
+    private LinearLayout ccGlassPlatter(Context c, int delay) {
+        LinearLayout card = new LinearLayout(c);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(32, 30, 32, 30);
+        card.setBackground(glass(c, 0xEA141924, 0xDF0D1119, 40, 0x3DFFFFFF));
+        card.setAlpha(0f);
+        card.setTranslationY(22f);
+        card.setScaleX(.98f);
+        card.setScaleY(.98f);
+        card.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+                .setStartDelay(delay).setDuration(300)
+                .setInterpolator(new android.view.animation.PathInterpolator(.16f, 1f, .3f, 1f))
+                .start();
+        return card;
+    }
+
+    private void ccSegmentPill(Context c, LinearLayout parent, String label, boolean active, Runnable action) {
+        TextView btn = text(c, label, 22, active ? 0xFFFFFFFF : 0xCCF5F5F7);
+        btn.setTypeface(active ? TvFonts.semibold() : TvFonts.medium());
+        btn.setGravity(Gravity.CENTER);
+        btn.setBackground(round(c, active ? 0xFF0A84FF : 0x00000000, 22,
+                active ? 0x55FFFFFF : 0x00000000));
+        btn.setClickable(true);
+        btn.setOnClickListener(v -> action.run());
+        attachHover(btn, action);
+        ccRows.add(btn);
+        ccActions.add(action);
+        parent.addView(btn, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+    }
+
+    private void ccFullPillButton(Context c, LinearLayout parent, int iconRes, String title,
+                                  String badge, boolean active, Runnable action) {
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(18, 0, 18, 0);
+        row.setBackground(round(c, active ? 0x2A0A84FF : 0x1AFFFFFF, 22,
+                active ? 0x660A84FF : 0x28FFFFFF));
+        row.setClickable(true);
+        row.setOnClickListener(v -> action.run());
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(iconRes);
+        iv.setImageTintList(ColorStateList.valueOf(active ? 0xFF64D2FF : 0xE6F5F5F7));
+        row.addView(iv, new LinearLayout.LayoutParams(26, 26));
+        TextView t = text(c, title, 21, 0xFFF5F5F7);
+        t.setTypeface(TvFonts.medium());
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.setMargins(14, 0, 10, 0);
+        row.addView(t, tlp);
+        TextView b = text(c, badge, 17, active ? 0xFF64D2FF : 0x99F5F5F7);
+        b.setTypeface(TvFonts.semibold());
+        row.addView(b);
+        attachHover(row, action);
+        ccRows.add(row);
+        ccActions.add(action);
+        parent.addView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 58));
+    }
+
+    private void ccCompactTile(Context c, LinearLayout parent, int iconRes, String label, Runnable action) {
+        LinearLayout tile = new LinearLayout(c);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER);
+        tile.setBackground(round(c, 0x1DFFFFFF, 24, 0x2CFFFFFF));
+        tile.setClickable(true);
+        tile.setOnClickListener(v -> action.run());
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(iconRes);
+        iv.setImageTintList(ColorStateList.valueOf(0xFFF5F5F7));
+        tile.addView(iv, new LinearLayout.LayoutParams(30, 30));
+        TextView t = text(c, label, 18, 0xE6F5F5F7);
+        t.setTypeface(TvFonts.medium());
+        t.setPadding(0, 8, 0, 0);
+        tile.addView(t);
+        attachHover(tile, action);
+        ccRows.add(tile);
+        ccActions.add(action);
+        parent.addView(tile, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+    }
+
+    private void ccFeatureTile(Context c, LinearLayout parent, int iconRes, String title,
+                               String sub, boolean active, Runnable action) {
+        LinearLayout tile = new LinearLayout(c);
+        tile.setOrientation(LinearLayout.HORIZONTAL);
+        tile.setGravity(Gravity.CENTER_VERTICAL);
+        tile.setPadding(20, 0, 18, 0);
+        tile.setBackground(round(c, active ? 0x330A84FF : 0x1BFFFFFF, 26,
+                active ? 0x800A84FF : 0x2CFFFFFF));
+        tile.setClickable(true);
+        tile.setOnClickListener(v -> action.run());
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(iconRes);
+        iv.setImageTintList(ColorStateList.valueOf(active ? 0xFF64D2FF : 0xFFF5F5F7));
+        tile.addView(iv, new LinearLayout.LayoutParams(30, 30));
+        LinearLayout col = new LinearLayout(c);
+        col.setOrientation(LinearLayout.VERTICAL);
+        TextView t = text(c, title, 22, 0xFFF5F5F7);
+        t.setTypeface(TvFonts.medium());
+        col.addView(t);
+        TextView s = text(c, sub, 16, active ? 0xFF64D2FF : 0x99F5F5F7);
+        col.addView(s);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        clp.setMargins(16, 0, 0, 0);
+        tile.addView(col, clp);
+        attachHover(tile, action);
+        ccRows.add(tile);
+        ccActions.add(action);
+        parent.addView(tile, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
     }
 
     private LinearLayout ccCard(Context c, int delay) {
