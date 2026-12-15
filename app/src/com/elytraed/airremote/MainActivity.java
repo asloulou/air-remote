@@ -3558,10 +3558,44 @@ public final class MainActivity extends Activity implements DisplayManager.Displ
         streamParams.setMargins(dp(4), dp(6), dp(4), dp(6));
         grid.addView(stream, streamParams);
 
-        TextView hint = text("One finger: move & tap · Two-finger tap: Control Center · Two-finger drag: scroll\nHold two fingers: Home · Hold three fingers: Recenter 3DoF · Three-finger tap: Lock", 12, 0x99F5F5F7);
-        hint.setLineSpacing(dp(3), 1f);
-        hint.setPadding(0, dp(20), 0, 0);
-        column.addView(hint);
+        TextView gestHdr = text("TRACKPAD GESTURES", 11, 0x99F5F5F7);
+        gestHdr.setLetterSpacing(.16f);
+        gestHdr.setPadding(0, dp(18), 0, dp(8));
+        column.addView(gestHdr);
+
+        LinearLayout gestCard = new LinearLayout(this);
+        gestCard.setOrientation(LinearLayout.VERTICAL);
+        gestCard.setPadding(dp(14), dp(10), dp(14), dp(10));
+        gestCard.setBackground(round(0x1EFFFFFF, 20, 0x2EFFFFFF));
+        String[][] gestures = {
+                {"1-finger drag / tap", "Move cursor & click"},
+                {"1-finger hold + drag", "Drag & drop"},
+                {"2-finger tap", "Open / close Control Center"},
+                {"2-finger drag", "Scroll up, down, left, right"},
+                {"2-finger hold", "Return to Home screen"},
+                {"3-finger hold", "Recenter 3DoF screen"},
+                {"3-finger tap", "Lock / unlock trackpad"},
+                {"Cursor bottom-left", "Show Controls button"}
+        };
+        for (int i = 0; i < gestures.length; i++) {
+            LinearLayout grow = new LinearLayout(this);
+            grow.setOrientation(LinearLayout.HORIZONTAL);
+            grow.setGravity(Gravity.CENTER_VERTICAL);
+            grow.setPadding(0, dp(7), 0, dp(7));
+            TextView key = text(gestures[i][0], 12, 0xFF64D2FF);
+            key.setTypeface(TvFonts.semibold());
+            grow.addView(key, new LinearLayout.LayoutParams(dp(150), LinearLayout.LayoutParams.WRAP_CONTENT));
+            TextView val = text(gestures[i][1], 12, 0xE6F5F5F7);
+            grow.addView(val, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            gestCard.addView(grow);
+            if (i < gestures.length - 1) {
+                View sep = new View(this);
+                sep.setBackgroundColor(0x18FFFFFF);
+                gestCard.addView(sep, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1));
+            }
+        }
+        column.addView(gestCard, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         scroll.addView(column);
         // Keep app cards readable on a large tablet without stretching across it.
